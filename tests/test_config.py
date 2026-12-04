@@ -85,12 +85,16 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config.sync_request_timeout_seconds, 30.0)
 
     def test_sync_page_size_out_of_bounds_raises_config_error(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            config_path = Path(temp_dir) / "config.toml"
-            config_path.write_text("[sync]\npage_size = 0\n", encoding="utf-8")
+        for bad_page_size in (0, 101):
+            with self.subTest(page_size=bad_page_size):
+                with tempfile.TemporaryDirectory() as temp_dir:
+                    config_path = Path(temp_dir) / "config.toml"
+                    config_path.write_text(
+                        f"[sync]\npage_size = {bad_page_size}\n", encoding="utf-8"
+                    )
 
-            with self.assertRaisesRegex(ConfigError, "page_size"):
-                load_config(config_path)
+                    with self.assertRaisesRegex(ConfigError, "page_size"):
+                        load_config(config_path)
 
     def test_valid_report_config_loads_pinned_fields(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

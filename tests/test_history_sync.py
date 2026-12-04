@@ -556,7 +556,7 @@ class HistorySyncTests(unittest.TestCase):
         connection = play_store.connect(":memory:")
         fetcher = FakePageFetcher([])
 
-        for bad_page_size in (0, 201):
+        for bad_page_size in (0, 101):
             with self.assertRaises(ValueError):
                 sync_incremental(
                     connection,
