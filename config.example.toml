@@ -11,7 +11,7 @@ user_id = ""                   # REQUIRED; your Aimlabs user id (anthicId == use
 db_path = "data/aimlabs.db"    # local run-history store
 
 [sync]
-page_size = 50                 # history page size (1..200)
+page_size = 50                 # history page size (1..100)
 request_delay_seconds = 0.25   # politeness delay between history pages
 request_timeout_seconds = 20   # per-request timeout (seconds)
 

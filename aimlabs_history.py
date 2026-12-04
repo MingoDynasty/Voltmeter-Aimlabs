@@ -13,7 +13,8 @@ from aimlabs_client import BASE_HEADERS, ENDPOINT
 from scenario_catalog import DEFAULT_TASK_MODE
 
 DEFAULT_PAGE_SIZE = 50
-MAX_PAGE_SIZE = 200
+# Live API, 2026-12-04: `first` > 100 returns HTTP 500 rather than a capped page.
+MAX_PAGE_SIZE = 100
 
 # Practice-contamination check (design §5.2/§8.3): count only — the aggregate's
 # max{} 500s on an empty result set, and its mode field is task_mode (not mode).

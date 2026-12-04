@@ -130,8 +130,10 @@ def _sync_page_size(sync_config: dict[str, Any], config_path: Path) -> int:
     value = sync_config.get("page_size", 50)
     if isinstance(value, bool) or not isinstance(value, int):
         raise ConfigError(f"{config_path} [sync].page_size must be an integer.")
-    if not 1 <= value <= 200:
-        raise ConfigError(f"{config_path} [sync].page_size must be between 1 and 200.")
+    # Literal, not aimlabs_history.MAX_PAGE_SIZE: the offline report path imports this
+    # module and must not import network modules (cli.py docstring, design §10/§11).
+    if not 1 <= value <= 100:
+        raise ConfigError(f"{config_path} [sync].page_size must be between 1 and 100.")
     return value
 
 

@@ -443,11 +443,14 @@ sweep. No state is ambiguous.
 - **Cursor-invalidation fallback:** if a stored `resume_cursor` is rejected, **restart from the
   top of the stream** and rely on idempotent upserts to skip already-stored plays — never fail
   permanently. (Whether cursors actually expire is a §5.1 validation item.)
-- **Page size:** `page_size` (the Relay `first`) defaults to **50**, config-validated to **1–200**
-  (review round-4 #3). Because we follow the cursor, it's a politeness/efficiency knob, not a
-  correctness one: if the server *caps* an over-large `first` and under-delivers, the loop simply
-  continues from `endCursor` (harmless). Only a hard *rejection* of a `first` value matters — the
-  bounded default avoids it; if a future server change rejects it, **halve and retry**.
+- **Page size:** `page_size` (the Relay `first`) defaults to **50**, config-validated to **1–100**
+  (review round-4 #3; amended 2026-12-04, decision 19). Because we follow the cursor, it's a
+  politeness/efficiency knob, not a correctness one: if the server *caps* an over-large `first` and
+  under-delivers, the loop simply continues from `endCursor` (harmless). Only a hard *rejection* of a
+  `first` value matters, and the live API does reject: on 2026-12-04, `first: 100` returned data
+  while `first: 101` and `first: 200` returned HTTP 500 (`INTERNAL_SERVER_ERROR` at
+  `aimlabProfile.plays`). The validated bound avoids that rejection; if the server lowers its
+  limit, lower the bound (`MAX_PAGE_SIZE` and the config check).
 
 ### 8.3 Drift signals (cheap, per-sync warnings)
 
@@ -643,7 +646,7 @@ user_id = "…"                  # -> aimlabs_user_id  (REQUIRED; the stable ant
 db_path = "data/aimlabs.db"    # -> storage_db_path
 
 [sync]
-page_size = 50                 # -> sync_page_size (validated 1..200, default 50; §8.1/§8.2)
+page_size = 50                 # -> sync_page_size (validated 1..100, default 50; §8.1/§8.2)
 request_delay_seconds = 0.25   # -> sync_request_delay_seconds
 request_timeout_seconds = 20   # -> sync_request_timeout_seconds
 
@@ -814,7 +817,7 @@ slice of tests. The §1–§3 / §5 / §17 sections are background/context, not 
 | 16 | **Empty stream handled** — empty first page ⇒ no rows, `newest_id = NULL`, `api_total_count = 0`, `backfill_phase = COMPLETE`; `page_size` validated ≥ 1. | 8.1 |
 | 17 | **Projection JSON serialized canonically** (sorted keys, compact separators) so re-derive is byte-stable — no false drift. | 7.1 |
 | 18 | **`config.toml` schema pinned** — `[aimlabs]` / `[storage]` / `[sync]` / `[report]`, flattened `section_key`; one layout, not implementer's choice. | 11 |
-| 19 | **`page_size` default 50, bounds 1–200**; cursor loop tolerates server capping (politeness knob, not correctness). | 8.2, 11 |
+| 19 | **`page_size` default 50, bounds 1–100** (amended 2026-12-04: the live API hard-rejects `first` > 100 with HTTP 500 instead of capping; was 1–200 with an unimplemented halve-and-retry fallback, now dropped); cursor loop tolerates server capping (politeness knob, not correctness). | 8.2, 11 |
 | 20 | **User-release is gated on doc/config reconciliation** (M6) — a milestone being code-complete ≠ user-release-complete. | 14 |
 | 21 | **Durable `backfill_phase` enum** (`BACKFILLING`/`TOP_SWEEP`/`COMPLETE`, guarded by a DB `CHECK`) replaces the `backfill_complete` boolean — crash-before/during-sweep is unambiguous. | 7, 8.2 |
 | 22 | **`user_id` (anthicId) required; `username` dropped** — storage/state always keyed by stable anthicId, never the mutable username. | 7, 11 |

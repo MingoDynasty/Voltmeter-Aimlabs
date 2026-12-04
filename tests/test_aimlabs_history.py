@@ -125,8 +125,8 @@ class AimlabsHistoryTests(unittest.TestCase):
 
     def test_page_size_bounds(self) -> None:
         self.assertEqual(validate_page_size(1), 1)
-        self.assertEqual(validate_page_size(200), 200)
-        for bad_page_size in (0, 201, True):
+        self.assertEqual(validate_page_size(100), 100)
+        for bad_page_size in (0, 101, True):
             with self.assertRaises(ValueError):
                 validate_page_size(bad_page_size)
 
